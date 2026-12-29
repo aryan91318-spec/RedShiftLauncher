@@ -45,4 +45,3 @@ jobs:
         with:
           name: RedShiftLauncher-apk
           path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
- :
