@@ -1,0 +1,71 @@
+
+name: RedShift Launcher Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Repository Files
+        run: |
+          echo "Repository files:"
+          ls -lah
+          find . -maxdepth 3 -type f
+
+      - name: Find and Extract Launcher ZIP
+        run: |
+          set -e
+
+          ZIP_FILE=$(find . -type f -iname "RedShiftLauncher.zip" | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: RedShiftLauncher.zip not found!"
+            echo "Upload RedShiftLauncher.zip to your repository."
+            exit 1
+          fi
+
+          echo "Found: $ZIP_FILE"
+
+          mkdir -p launcher
+          unzip -o "$ZIP_FILE" -d launcher
+
+      - name: Find Rebrand Script
+        run: |
+          SCRIPT=$(find launcher -type f -name "rebrand.py" | head -n 1)
+
+          if [ -z "$SCRIPT" ]; then
+            echo "ERROR: rebrand.py not found!"
+            exit 1
+          fi
+
+          echo "$SCRIPT" > rebrand_path.txt
+
+      - name: Run Engine Rebrand
+        run: |
+          SCRIPT=$(cat rebrand_path.txt)
+          python3 "$SCRIPT" engine
+
+      - name: Upload Build Files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RedShiftLauncher-Build
+          path: |
+            launcher/
+            *.apk
+            *.zip
+          if-no-files-found: warn
