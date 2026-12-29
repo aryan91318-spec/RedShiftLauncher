@@ -41,7 +41,8 @@ jobs:
         run: |
           ./scripts/languagelist_updater.sh
           gradle :app_pojavlauncher:assembleDebug
-      - uses: actions/upload-artifact@v4 hi
+      - uses: actions/upload-artifact@v4
         with:
           name: RedShiftLauncher-apk
           path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
+ :
